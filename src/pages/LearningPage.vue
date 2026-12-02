@@ -26,6 +26,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { animals } from '../data/animals'
 import { markLearned, progress } from '../composables/useProgress'
+import { speakText } from '../composables/useSpeech'
 import BigButton from '../components/BigButton.vue'
 import WordCard from '../components/WordCard.vue'
 
@@ -53,14 +54,7 @@ function stopAudio() {
 
 function speak(text) {
   stopAudio()
-  if (!('speechSynthesis' in window)) {
-    toast.value = 'Audio is not available on this device.'
-    return
-  }
-  const utterance = new SpeechSynthesisUtterance(text)
-  utterance.lang = 'en-US'
-  utterance.rate = 0.8
-  window.speechSynthesis.speak(utterance)
+  if (!speakText(text)) toast.value = 'Audio is not available on this device.'
 }
 
 function playAnimalSound() {

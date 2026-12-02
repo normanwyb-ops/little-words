@@ -20,6 +20,7 @@
 import { ref } from 'vue'
 import { animals } from '../data/animals'
 import { addStar } from '../composables/useProgress'
+import { speakText } from '../composables/useSpeech'
 import BigButton from '../components/BigButton.vue'
 
 const target = ref(animals[0])
@@ -56,12 +57,7 @@ function choose(choice) {
 function newRound() { makeRound() }
 
 function speak(word) {
-  if (!('speechSynthesis' in window)) return
-  window.speechSynthesis.cancel()
-  const utterance = new SpeechSynthesisUtterance(word)
-  utterance.lang = 'en-US'
-  utterance.rate = 0.8
-  window.speechSynthesis.speak(utterance)
+  speakText(word)
 }
 
 makeRound()
