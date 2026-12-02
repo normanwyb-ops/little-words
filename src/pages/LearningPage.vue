@@ -11,7 +11,7 @@
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
       <BigButton color="sky" @click="speak(animal.word)">🔊 Listen</BigButton>
       <BigButton color="lilac" @click="speak(animal.sentence)">📖 Sentence</BigButton>
-      <BigButton color="coral" @click="speak(animal.sound)">🐾 Animal sound</BigButton>
+      <BigButton color="coral" @click="playAnimalSound">🐾 Animal sound</BigButton>
     </div>
     <div class="grid grid-cols-[auto_1fr_auto] items-center gap-3">
       <BigButton color="white" aria-label="Previous animal" @click="move(-1)">←</BigButton>
@@ -23,7 +23,7 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { animals } from '../data/animals'
 import { markLearned, progress } from '../composables/useProgress'
 import BigButton from '../components/BigButton.vue'
@@ -34,26 +34,47 @@ const animal = computed(() => animals[index.value])
 const isLast = computed(() => index.value === animals.length - 1)
 const toast = ref('')
 let toastTimer
+let currentAudio
 
 watch(toast, (message) => {
   if (!message) return
   clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => { toast.value = '' }, 1800)
+  toastTimer = setTimeout(() => { toast.value = '' }, 2200)
 })
 
+function stopAudio() {
+  if (currentAudio) {
+    currentAudio.pause()
+    currentAudio.currentTime = 0
+    currentAudio = undefined
+  }
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel()
+}
+
 function speak(text) {
+  stopAudio()
   if (!('speechSynthesis' in window)) {
     toast.value = 'Audio is not available on this device.'
     return
   }
-  window.speechSynthesis.cancel()
   const utterance = new SpeechSynthesisUtterance(text)
   utterance.lang = 'en-US'
   utterance.rate = 0.8
   window.speechSynthesis.speak(utterance)
 }
 
+function playAnimalSound() {
+  stopAudio()
+  currentAudio = new Audio(animal.value.soundFile)
+  currentAudio.play().catch(() => {
+    currentAudio = undefined
+    speak(animal.value.sound)
+    toast.value = 'Spoken sound — add the licensed recording to public/audio to hear the real animal.'
+  })
+}
+
 function move(amount) {
+  stopAudio()
   index.value = (index.value + amount + animals.length) % animals.length
 }
 
@@ -65,4 +86,9 @@ function learnAndNext() {
     : `Great learning! ${animal.value.word} is a new friend! ⭐`
   if (!isLast.value) move(1)
 }
+
+onBeforeUnmount(() => {
+  clearTimeout(toastTimer)
+  stopAudio()
+})
 </script>
