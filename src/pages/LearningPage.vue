@@ -8,9 +8,10 @@
     <WordCard :animal="animal" :index="index" :total="animals.length" :learned="progress.learnedWords.includes(animal.id)" />
 
     <p class="rounded-2xl bg-white px-4 py-3 text-center text-lg font-extrabold text-ink/75">{{ animal.sentence }}</p>
-    <div class="grid grid-cols-2 gap-3">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
       <BigButton color="sky" @click="speak(animal.word)">🔊 Listen</BigButton>
       <BigButton color="lilac" @click="speak(animal.sentence)">📖 Sentence</BigButton>
+      <BigButton color="coral" @click="speak(animal.sound)">🐾 Animal sound</BigButton>
     </div>
     <div class="grid grid-cols-[auto_1fr_auto] items-center gap-3">
       <BigButton color="white" aria-label="Previous animal" @click="move(-1)">←</BigButton>
